@@ -5,7 +5,7 @@ There are three cases: simple blocks, directional blocks, and standalone items.
 
 ## Simple Block
 
-A simple block requires no custom Java class. The pot is used as an example here.
+A simple block requires no custom Java class.
 
 **File structure:**
 ```
