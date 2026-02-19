@@ -323,3 +323,5 @@ if (fileTransform != null) {
 
 `merge()` adds positions, multiplies rotations, multiplies scales, and ANDs visibility, so both
 transforms contribute to the final result.
+
+> **Note:** When making procedural animations remember that all child nodes will be transformed attached to their parent node.
