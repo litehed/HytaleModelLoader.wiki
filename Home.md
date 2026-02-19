@@ -11,8 +11,8 @@ Choose the section that fits your use case:
 | Page | Who it's for |
 |------|-------------|
 | [Resource Packs](Resource-Packs) | Replacing existing item or block models without writing code |
-| [Custom Blocks & Items](Custom-Blocks-and-Items) | Adding new blocks and items to a mod |
-| [Block Animations](Block-Animations) | Making blocks with animated bones using `.blockyanim` files or procedural code |
+| [Modded Blocks and Items](Modded-Blocks-and-Items) | Adding new blocks and items to a mod |
+| [Block Animations](Custom-Block-Animations) | Making blocks with animated bones using `.blockyanim` files or procedural code |
 
 ## Requirements
 
