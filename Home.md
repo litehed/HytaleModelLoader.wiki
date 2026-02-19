@@ -1,1 +1,28 @@
-Welcome to the HytaleModelLoader wiki!
+# Hytale Model Loader
+
+Hytale Model Loader is a NeoForge mod that lets you load and render Blocky models (`.blockymodel`)
+in Minecraft. It supports file-based and procedural bone animations and works both for resource
+pack authors replacing existing models and mod developers adding new blocks and items.
+
+## Getting Started
+
+Choose the section that fits your use case:
+
+| Page | Who it's for |
+|------|-------------|
+| [Resource Packs](Resource-Packs) | Replacing existing item or block models without writing code |
+| [Custom Blocks & Items](Custom-Blocks-and-Items) | Adding new blocks and items to a mod |
+| [Block Animations](Block-Animations) | Making blocks with animated bones using `.blockyanim` files or procedural code |
+
+## Requirements
+
+- Minecraft NeoForge 1.21.11
+
+## Installation for mod authors
+
+Add Hytale Model Loader as a dependency in your `build.gradle`:
+```groovy
+dependencies {
+    implementation "com.litehed:hytalemodelloader:<version>"
+}
+```
