@@ -204,9 +204,9 @@ public class AnimatedChestRenderer extends HytaleBlockEntityRenderer<AnimatedChe
         Map<String, NodeTransform> transforms = new HashMap<>();
 
         Identifier animId = renderState.isOpen ? ANIM_OPEN : ANIM_CLOSE;
-        BlockyAnimationDefinition definition = BlockyAnimationLoader.INSTANCE.loadAnimation(animId);
-        if (definition != null) {
-            transforms.putAll(new BlockyAnimationPlayer(definition).calculateTransforms(renderState.ageInTicks));
+        BlockyAnimationPlayer animationPlayer = getOrCreatePlayer(animId);
+        if (animationPlayer != null) {
+            transforms.putAll(animationPlayer.calculateTransforms(renderState.ageInTicks));
         }
 
         return transforms;
@@ -293,9 +293,9 @@ protected Map<String, NodeTransform> calculateAnimationTransforms(AnimatedChestR
     Map<String, NodeTransform> transforms = new HashMap<>();
 
     // File-based animation drives most bones
-    BlockyAnimationDefinition definition = BlockyAnimationLoader.INSTANCE.loadAnimation(ANIM_OPEN);
-    if (definition != null) {
-        transforms.putAll(new BlockyAnimationPlayer(definition).calculateTransforms(renderState.ageInTicks));
+    BlockyAnimationPlayer animationPlayer = getOrCreatePlayer(animId);
+    if (animationPlayer != null) {
+        transforms.putAll(animationPlayer.calculateTransforms(renderState.ageInTicks));
     }
 
     // Procedural transform overrides a specific bone on top
