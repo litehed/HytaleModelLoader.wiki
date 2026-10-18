@@ -262,7 +262,7 @@ NodeTransform.scale(new Vector3f(x, y, z));              // Scale a bone
 NodeTransform.visibility(false);                          // Show/hide a bone
 ```
 
-### Example — Sinusoidal Lid Rotation
+### Example - Sinusoidal Lid Rotation
 ```java
 @Override
 protected Map<String, NodeTransform> calculateAnimationTransforms(AnimatedChestRenderState renderState,
@@ -324,4 +324,4 @@ if (fileTransform != null) {
 `merge()` adds positions, multiplies rotations, multiplies scales, and ANDs visibility, so both
 transforms contribute to the final result.
 
-> **Note:** When making procedural animations remember that all child nodes will be transformed attached to their parent node.
+> **Note:** When making procedural animations, remember that all child nodes will be transformed as attached to their parent node.
