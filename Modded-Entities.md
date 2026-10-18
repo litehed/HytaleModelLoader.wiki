@@ -1,20 +1,23 @@
 # Custom Entities
  
 This page covers adding mobs to your mod that are drawn from a Hytale `.blockymodel` file.
- 
-Entities are rendered in a static pose for now. Animation support is planned.
- 
+  
 Unlike blocks and items, entities do **not** use a model JSON, blockstate, or item definition. The renderer loads the
 `.blockymodel` file directly, so there are only two asset files to place and a few Java classes to write.
+
+To make an entity move, see [Custom Entity Animations](Custom-Entity-Animations). Without an animation, an entity renders in the model's rest pose.
 
 ** Entity Asset Structure:**
 ```
 assets/<namespace>/
 ├── models/
 │   └── entity_name.blockymodel
-└── textures/
-    └── entity/
-        └── entity_name.png
+├── textures/
+│   └── entity/
+│       └── entity_name.png
+└── animations/               (optional)
+    └── entity_name/
+        └── idle.blockyanim
 ```
 
 The name `entity_name` is what your renderer returns from `getModelName`. It picks both files, so the model and texture must share it.
@@ -76,7 +79,6 @@ protected RenderType createRenderType(Identifier texture) {
  
 ## Current Limitations
  
-- No animation yet. Entities render in the model's rest pose.
 - Mobs only. Other living entities are not supported.
 - No render layers. Armor, held items, and other vanilla layers don't render.
 - No glow outline from the Glowing effect.
