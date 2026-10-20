@@ -24,7 +24,23 @@ Choose the section that fits your use case:
 
 Add Hytale Model Loader as a dependency in your `build.gradle`:
 ```groovy
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        // forRepositories(fg.repository) // Uncomment when using ForgeGradle
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+// This example uses 2.0.0
 dependencies {
-    implementation "com.litehed:hytalemodelloader:<version>"
+    implementation "maven.modrinth:EAYP0t7O:Eo2Hznjs"
 }
 ```
