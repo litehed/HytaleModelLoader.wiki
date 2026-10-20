@@ -14,6 +14,7 @@ Choose the section that fits your use case:
 | [Modded Blocks and Items](Modded-Blocks-and-Items) | Adding new blocks and items to a mod |
 | [Block Animations](Custom-Block-Animations) | Making blocks with animated bones using `.blockyanim` files or procedural code |
 | [Modded Entities](Modded-Entities) | Adding new entities to a mod |
+| [Entity Animations](Custom-Entity-Animations) | Adding animations to entities |
 
 ## Requirements
 
