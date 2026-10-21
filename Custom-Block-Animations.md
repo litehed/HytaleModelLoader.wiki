@@ -47,7 +47,7 @@ public class HytaleChest extends HytaleBlockBase implements EntityBlock {
         return RenderShape.INVISIBLE;
     }
 
-    // Trigger state changes however your block needs to — here it's on click
+    // Trigger state changes however your block needs to - here it's on click
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
