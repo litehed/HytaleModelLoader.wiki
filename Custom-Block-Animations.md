@@ -154,9 +154,9 @@ public class AnimatedChestBlockEntity extends HytaleBlockEntity {
 ## 3. The Render State
 
 The render state is a simple data class that carries everything the renderer needs from the block
-entity. It extends `HytaleRenderState` and adds whatever custom fields your animation logic requires.
+entity. It extends `HytaleBlockEntityRenderState` and adds whatever custom fields your animation logic requires.
 ```java
-public class AnimatedChestRenderState extends HytaleRenderState {
+public class AnimatedChestRenderState extends HytaleBlockEntityRenderState {
     public boolean isOpen;
 }
 ```
@@ -173,11 +173,11 @@ correct animation file.
 public class AnimatedChestRenderer extends HytaleBlockEntityRenderer<AnimatedChestBlockEntity, AnimatedChestRenderState> {
 
     private static final Identifier ANIM_OPEN =
-            Identifier.fromNamespaceAndPath(HytaleModelLoader.MODID,
+            Identifier.fromNamespaceAndPath(YourMod.MODID,
                     "animations/chest_small/chest_open.blockyanim");
 
     private static final Identifier ANIM_CLOSE =
-            Identifier.fromNamespaceAndPath(HytaleModelLoader.MODID,
+            Identifier.fromNamespaceAndPath(YourMod.MODID,
                     "animations/chest_small/chest_close.blockyanim");
 
     public AnimatedChestRenderer(BlockEntityRendererProvider.Context context) {
@@ -215,7 +215,7 @@ public class AnimatedChestRenderer extends HytaleBlockEntityRenderer<AnimatedChe
 ```
 
 Animation files are loaded by identifier and sampled using `ageInTicks`, which comes from
-`HytaleRenderState` and is automatically populated from your block entity's `getAnimationTick()`.
+`HytaleBlockEntityRenderState` and is automatically populated from your block entity's `getAnimationTick()`.
 
 **Animation file location:**
 ```
@@ -245,7 +245,10 @@ public static final DeferredItem<BlockItem> SMALL_CHEST = ITEMS.registerSimpleBl
 ```
 ```java
 // Client setup — wherever you register your other block entity renderers
-BlockEntityRenderers.register(BlockEntityInit.CHEST_TEST_ENT.get(), AnimatedChestRenderer::new);
+@SubscribeEvent
+public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    event.registerBlockEntityRenderer(BlockEntityInit.CHEST_TEST_ENT.get(), AnimatedChestRenderer::new);
+}
 ```
 
 ## Procedural Animations
