@@ -7,7 +7,7 @@ Unlike blocks and items, entities do **not** use a model JSON, blockstate, or it
 
 To make an entity move, see [Custom Entity Animations](Custom-Entity-Animations). Without an animation, an entity renders in the model's rest pose.
 
-** Entity Asset Structure:**
+**Entity Asset Structure:**
 ```
 assets/<namespace>/
 ├── models/
