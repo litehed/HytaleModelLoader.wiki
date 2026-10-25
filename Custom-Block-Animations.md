@@ -85,7 +85,7 @@ public class AnimatedChestBlockEntity extends HytaleBlockEntity {
         super(BlockEntityInit.CHEST_TEST_ENT.get(), pos, state, "chest_small");
     }
 
-    // Called by the ticker — increments the clock the renderer samples against
+    // Called by the ticker - increments the clock the renderer samples against
     public static void clientTick(Level level, BlockPos pos, BlockState state,
                                   AnimatedChestBlockEntity be) {
         be.animationTick++;
@@ -96,7 +96,7 @@ public class AnimatedChestBlockEntity extends HytaleBlockEntity {
         return animationTick;
     }
 
-    // State change methods — reset the tick and sync to clients for swapping animations
+    // State change methods - reset the tick and sync to clients for swapping animations
     public void openChest() {
         if (!isOpen) {
             animationTick = 0;
@@ -125,7 +125,7 @@ public class AnimatedChestBlockEntity extends HytaleBlockEntity {
         output.store(NBT_KEY, CompoundTag.CODEC, tag);
     }
 
-    // Load it back — reset the tick if state changed since last sync
+    // Load it back - reset the tick if state changed since last sync
     @Override
     protected void loadAnimationData(ValueInput input) {
         input.read(NBT_KEY, CompoundTag.CODEC).ifPresent(tag -> {
@@ -249,7 +249,7 @@ public static final DeferredBlock<Block> SMALL_CHEST = BLOCKS.registerBlock("che
 public static final DeferredItem<BlockItem> SMALL_CHEST = ITEMS.registerSimpleBlockItem("chest_small", BlockInit.SMALL_CHEST);
 ```
 ```java
-// Client setup — wherever you register your other block entity renderers
+// Client setup - wherever you register your other block entity renderers
 @SubscribeEvent
 public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
     event.registerBlockEntityRenderer(BlockEntityInit.CHEST_TEST_ENT.get(), AnimatedChestRenderer::new);
