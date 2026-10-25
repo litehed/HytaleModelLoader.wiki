@@ -1,5 +1,7 @@
 # Block Animations
 
+> For Minecraft 1.21.11. For 1.21.1, see [Block Animations (1.21.1)](Custom-Block-Animations-1.21.1).
+
 This page covers how to implement animated blocks using Hytale Model Loader. The system has four
 moving parts: the **block class**, the **block entity**, the **render state**, and the **renderer**.
 The chest is used as the example throughout.
