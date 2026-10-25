@@ -1,4 +1,6 @@
 # Entity Animations
+
+> For Minecraft 1.21.11. For 1.21.1, see [Entity Animations (1.21.1)](Custom-Entity-Animations-1.21.1).
  
 This page covers animating entities drawn from a Hytale `.blockymodel` file. It assumes your entity is already set up as described in [Modded Entities(Modded-Entities).
  
