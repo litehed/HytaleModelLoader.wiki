@@ -307,4 +307,4 @@ the bones it animates.
 `add` combines a transform with anything already set for that node. Positions add, rotations
 multiply, scales multiply, and visibility is combined, so you don't need to merge by hand.
 
-> **Note:** When making procedural animations, remember that all child nodes will be transformed as attached to their parent node. Scale and hide are the only two that do not affect children.
+> **Note:** When making procedural animations, remember that all child nodes will be transformed as attached to their parent node. `scale` and `hide` are the only two that affect only the bone they are applied to.
