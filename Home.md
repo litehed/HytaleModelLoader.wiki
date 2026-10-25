@@ -18,7 +18,7 @@ Choose the section that fits your use case:
 
 ## Requirements
 
-- Minecraft NeoForge 1.21.11
+- Minecraft NeoForge 1.21.11 or 1.21.1
 
 ## Installation for mod authors
 
