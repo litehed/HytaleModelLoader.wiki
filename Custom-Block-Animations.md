@@ -1,15 +1,15 @@
 # Block Animations
 
-This page covers implementing animated blocks using Hytale Model Loader. The system has three
-moving parts: the **block class**, the **block entity**, and the **renderer**. The chest is used
-as the example throughout.
+This page covers how to implement animated blocks using Hytale Model Loader. The system has four
+moving parts: the **block class**, the **block entity**, the **render state**, and the **renderer**.
+The chest is used as the example throughout.
 
 ## Overview
 
 - The **block class** handles player interaction and drives the ticker
 - The **block entity** tracks animation state and syncs it to clients
-- The **renderer** reads that state and samples the correct animation file each frame
-
+- The **render state** holds what the renderer needs from the block entity
+- The **renderer** poses the model every frame in `setupAnim`
 ---
 
 ## 1. The Block Class
@@ -41,13 +41,13 @@ public class HytaleChest extends HytaleBlockBase implements EntityBlock {
         };
     }
 
-    // Required — prevents Minecraft rendering a vanilla model
+    // Prevents Minecraft rendering a vanilla model
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
-    // Trigger state changes however your block needs to - here it's on click
+    // Trigger state changes however your block needs to
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
@@ -167,8 +167,7 @@ public class AnimatedChestRenderState extends HytaleBlockEntityRenderState {
 
 Your renderer extends `HytaleBlockEntityRenderer` typed to your block entity and render state.
 There are two methods to implement: `extractAdditionalRenderState` copies data from the block
-entity into the render state, and `calculateAnimationTransforms` uses that state to sample the
-correct animation file.
+entity into the render state, and `setupAnim` uses that state to pose the model.
 ```java
 public class AnimatedChestRenderer extends HytaleBlockEntityRenderer<AnimatedChestBlockEntity, AnimatedChestRenderState> {
 
@@ -197,22 +196,25 @@ public class AnimatedChestRenderer extends HytaleBlockEntityRenderer<AnimatedChe
         renderState.isOpen = blockEntity.isOpen();
     }
 
-    // Pick the right animation and sample it at the current tick
+    // Pick the right animation and play it at the current time
     @Override
-    protected Map<String, NodeTransform> calculateAnimationTransforms(AnimatedChestRenderState renderState,
-                                                                      BlockyModelGeometry geometry) {
-        Map<String, NodeTransform> transforms = new HashMap<>();
+    protected void setupAnim(AnimatedChestRenderState renderState, BlockyPose pose) {
+        BlockyAnimationPlayer player = getOrCreatePlayer(renderState.isOpen ? ANIM_OPEN : ANIM_CLOSE);
+        if (player == null) return;
 
-        Identifier animId = renderState.isOpen ? ANIM_OPEN : ANIM_CLOSE;
-        BlockyAnimationPlayer animationPlayer = getOrCreatePlayer(animId);
-        if (animationPlayer != null) {
-            transforms.putAll(animationPlayer.calculateTransforms(renderState.ageInTicks));
+        float time = renderState.ageInTicks;
+        float duration = player.getAnimationDuration();
+        if (renderState.isOpen) {
+            // Stay on the last frame, even if the file is set to loop
+            pose.play(player, Math.min(time, Math.nextDown(duration)));
+        } else if (time < duration) {
+            // Once it has finished closing, the rest pose takes over
+            pose.play(player, time);
         }
-
-        return transforms;
     }
 }
 ```
+In this example, we assumed the model's rest pose is the closed chest.
 
 Animation files are loaded by identifier and sampled using `ageInTicks`, which comes from
 `HytaleBlockEntityRenderState` and is automatically populated from your block entity's `getAnimationTick()`.
@@ -222,11 +224,14 @@ Animation files are loaded by identifier and sampled using `ageInTicks`, which c
 assets/<modid>/animations/<model_name>/your_animation.blockyanim
 ```
 
+**Model and texture:** The model name given to `HytaleBlockEntity` is resolved to
+`models/<model_name>.blockymodel` and `textures/block/<model_name>_texture.png`.
+
 ---
 
 ## 5. Registration
 
-Register your block entity in your `BlockEntityInit` and your renderer in your client setup. Don't forget to also register your block and block item.
+Register your block entity in your `BlockEntityInit` and your renderer in your client setup. Don't forget to register your block and block item as well.
 ```java
 // BlockEntityInit.java
 public static final Supplier<BlockEntityType<AnimatedChestBlockEntity>> CHEST_TEST_ENT = BLOCK_ENTITIES.register(
@@ -253,30 +258,26 @@ public static void registerRenderers(EntityRenderersEvent.RegisterRenderers even
 
 ## Procedural Animations
 
-Instead of (or alongside) a `.blockyanim` file, you can drive bone transforms directly in
-`calculateAnimationTransforms` using `NodeTransform`. The key is the string you pass to
-`transforms.put()` — it must exactly match the bone name in your `.blockymodel` file.
+Instead of (or alongside) a `.blockyanim` file, you can pose bones directly in `setupAnim` with
+the `BlockyPose`. The node name must exactly match the bone name in your `.blockymodel` file.
 
-`NodeTransform` has four factory methods:
 ```java
-NodeTransform.translation(new Vector3f(x, y, z));        // Move a bone
-NodeTransform.rotation(new Quaternionf().rotateX(angle)); // Rotate a bone
-NodeTransform.scale(new Vector3f(x, y, z));              // Scale a bone
-NodeTransform.visibility(false);                          // Show/hide a bone
+pose.rotateX("Lid", angle);                  // Rotate a bone in radians, also rotateY and rotateZ
+pose.rotate("Lid", x, y, z);                 // Rotate around all three axes
+pose.translate("Lid", x, y, z);              // Move a bone, in model units (32 per block)
+pose.scale("Lid", x, y, z);                  // Scale the bone's shape
+pose.hide("Lid");                            // Hide the bone's shape
+pose.add("Lid", NodeTransform.rotation(q));  // Add a NodeTransform directly
 ```
+
+Rotations are relative to the bone's rest orientation and pivot.
 
 ### Example - Sinusoidal Lid Rotation
 ```java
 @Override
-protected Map<String, NodeTransform> calculateAnimationTransforms(AnimatedChestRenderState renderState,
-                                                                   BlockyModelGeometry geometry) {
-    Map<String, NodeTransform> transforms = new HashMap<>();
-
+protected void setupAnim(AnimatedChestRenderState renderState, BlockyPose pose) {
     float angle = (float) Math.sin(renderState.ageInTicks * ANIMATION_SPEED) * MAX_LID_ANGLE;
-    Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(-Math.abs(angle)));
-    transforms.put("Lid", NodeTransform.rotation(rotation));
-
-    return transforms;
+    pose.rotateX("Lid", (float) Math.toRadians(-Math.abs(angle)));
 }
 ```
 
@@ -286,45 +287,24 @@ max angle to control how far it rotates.
 
 ### Combining Procedural and File-Based Animations
 
-You can mix both systems in the same method. Load the animation file first, then put any
-procedural transforms on top. They will overwrite the file-based transform for that specific bone
-while leaving all others untouched.
+Everything you add to the pose can stack. This means you can play a file and put the procedural code on top.
 ```java
 @Override
-protected Map<String, NodeTransform> calculateAnimationTransforms(AnimatedChestRenderState renderState,
-                                                                   BlockyModelGeometry geometry) {
-    Map<String, NodeTransform> transforms = new HashMap<>();
-
+protected void setupAnim(AnimatedChestRenderState renderState, BlockyPose pose) {
     // File-based animation drives most bones
-    BlockyAnimationPlayer animationPlayer = getOrCreatePlayer(animId);
-    if (animationPlayer != null) {
-        transforms.putAll(animationPlayer.calculateTransforms(renderState.ageInTicks));
-    }
+    pose.play(getOrCreatePlayer(animId), renderState.ageInTicks);
 
-    // Procedural transform overrides a specific bone on top
+    // Procedural transform is added on top
     float angle = (float) Math.sin(renderState.ageInTicks * 0.05f) * 15f;
-    transforms.put("Lid", NodeTransform.rotation(
-        new Quaternionf().rotateX((float) Math.toRadians(-Math.abs(angle)))
-    ));
-
-    return transforms;
+    pose.rotateX("Lid", (float) Math.toRadians(-Math.abs(angle)));
 }
 ```
 
-### Merging Transforms
+If the file and your code both rotate the same bone, the rotations multiply, so the bone does both.
+`pose.playOverride(player, time)` plays a file that replaces whatever is already in the pose for
+the bones it animates.
 
-If you want to combine two transforms on the same bone additively rather than overwrite one with
-the other, use `NodeTransform.merge()`:
-```java
-NodeTransform fileTransform = transforms.get("Lid");
-NodeTransform proceduralTransform = NodeTransform.translation(new Vector3f(0, 0.1f, 0));
+`add` combines a transform with anything already set for that node. Positions add, rotations
+multiply, scales multiply, and visibility is combined, so you don't need to merge by hand.
 
-if (fileTransform != null) {
-    transforms.put("Lid", fileTransform.merge(proceduralTransform));
-}
-```
-
-`merge()` adds positions, multiplies rotations, multiplies scales, and ANDs visibility, so both
-transforms contribute to the final result.
-
-> **Note:** When making procedural animations, remember that all child nodes will be transformed as attached to their parent node.
+> **Note:** When making procedural animations, remember that all child nodes will be transformed as attached to their parent node. Scale and hide are the only two that do not affect children.
