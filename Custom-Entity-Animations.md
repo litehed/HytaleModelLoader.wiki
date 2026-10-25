@@ -1,7 +1,6 @@
 # Entity Animations
  
-This page covers animating entities drawn from a Hytale `.blockymodel` file. It assumes your entity is already set up
-as described in [Custom Entities](Custom-Entities).
+This page covers animating entities drawn from a Hytale `.blockymodel` file. It assumes your entity is already set up as described in [Modded Entities(Modded-Entities).
  
 Entity renderers pose the model every frame in `setupAnim`, which works like vanilla's. You can drive the pose from
 `.blockyanim` files, from code, or both.
@@ -15,7 +14,7 @@ Entity renderers pose the model every frame in `setupAnim`, which works like van
  
 ## Animation Files
  
-Place animations in a folder named after the model. File names must be lower case.
+Place animations in a folder named after the model. File names must be lowercase.
  
 ```
 assets/<namespace>/animations/<model_name>/your_animation.blockyanim
@@ -30,8 +29,7 @@ protected void setupAnim(HytaleEntityRenderState state, BlockyPose pose) {
 }
 ```
  
-The second argument is the time in animation units. `ageInTicks` counts game ticks, and `getAnimationUnitsPerTick()`
-converts them to animation units (`4` by default). Override it to speed up or slow down every animation on a renderer.
+The second argument is the time in animation units. `ageInTicks` counts game ticks, and `getAnimationUnitsPerTick()` converts them to animation units (`4` by default). Override it to speed up or slow down every animation on a renderer.
  
 If a file is missing, `getAnimation` returns `null` and `pose.play` simply does nothing.
  
@@ -39,8 +37,7 @@ If a file is missing, `getAnimation` returns `null` and `pose.play` simply does 
  
 ## Procedural Animations
  
-Instead of (or alongside) a file, set bone rotations from code, the same way vanilla models do. The render state has the
-usual vanilla values, such as `ageInTicks`, `walkAnimationPos`, `walkAnimationSpeed`, `xRot` and `yRot`.
+Instead of (or alongside) a file, set bone rotations from code, the same way vanilla models do. The render state has the usual vanilla values, such as `ageInTicks`, `walkAnimationPos`, `walkAnimationSpeed`, `xRot` and `yRot`.
  
 ```java
 @Override
@@ -54,8 +51,7 @@ protected void setupAnim(HytaleEntityRenderState state, BlockyPose pose) {
 }
 ```
  
-The bone name must match the name in your `.blockymodel` exactly. Rotations are in radians, relative to the bone's rest
-orientation, and around the bone's own pivot.
+The bone name must match the name in your `.blockymodel` exactly. Rotations are in radians, relative to the bone's rest orientation, and around the bone's own pivot.
  
 ---
  
@@ -71,8 +67,7 @@ pose.rotateY("Head", state.yRot * Mth.DEG_TO_RAD);
 Two other ways to play a file:
  
 - `pose.play(animation, time, weight)` scales the animation from `0` to `1`, for blending two animations.
-- `pose.playOverride(animation, time)` replaces the bones it animates instead of adding to them. Use it for one-shot
-  actions that already include the whole pose, such as attacks, so they don't double up with a looping animation.
+- `pose.playOverride(animation, time)` replaces the bones it animates instead of adding to them. Use it for one-shot actions that already include the whole pose, such as attacks, so they don't double up with a looping animation.
 ---
  
 ## Pose Methods
@@ -94,7 +89,6 @@ Two other ways to play a file:
  
 ## Current Limitations
  
-- There is no automatic crossfade between animations. Use weights to blend.
+- There is no automatic crossfade between animations. A weight fades one animation in or out, but it adds to the other animation instead of blending with it.
 - UV offset tracks (`shapeUvOffset`) are not supported.
-- There are no animation events. Anything that needs to line up with the server, such as when an attack deals damage,
-  is up to your entity.
+- There are no animation events. Anything that needs to line up with the server, such as when an attack deals damage, is up to your entity.
